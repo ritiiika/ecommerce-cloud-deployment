@@ -8,9 +8,9 @@ resource "aws_s3_bucket" "backups" {
   force_destroy = false
 
   tags = {
-    Name        = "${var.app_name}-backups"
-    Purpose     = "Database Backups & Disaster Recovery"
-    Compliance  = "Encrypted"
+    Name       = "${var.app_name}-backups"
+    Purpose    = "Database Backups & Disaster Recovery"
+    Compliance = "Encrypted"
   }
 }
 

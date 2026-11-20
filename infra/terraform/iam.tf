@@ -60,5 +60,5 @@ resource "aws_iam_policy" "s3_backup_access" {
 
 resource "aws_iam_role_policy_attachment" "ecs_task_s3_attachment" {
   role       = aws_iam_role.ecs_task_role.name
-  policy_arn = aws_iam_policy.s3_backup_access.policy_arn
+  policy_arn = aws_iam_policy.s3_backup_access.arn
 }
