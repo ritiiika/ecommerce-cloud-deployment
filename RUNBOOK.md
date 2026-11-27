@@ -142,6 +142,19 @@ docker compose logs api | grep '"status_code": 5'
 docker compose logs api | grep '"path": "/api/v1/orders"'
 ```
 
+### Metrics & Alerts (Prometheus & Grafana)
+
+- **Prometheus UI:** `http://localhost:9090`
+  - Targets status: `http://localhost:9090/targets` (verify `ecommerce-api` is `UP`)
+  - Active alert rules: `http://localhost:9090/alerts`
+- **Grafana Dashboard:** `http://localhost:3000` (User: `admin`, Pass: `admin`)
+  - Dashboard: *E-Commerce API Observability*
+  - Key checks: p95 latency spike, 5xx error rate > 5%, request rate anomalies
+- **Restarting monitoring stack:**
+  ```bash
+  docker compose restart prometheus grafana
+  ```
+
 ---
 
 ## 4. Incident Response

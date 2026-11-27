@@ -7,7 +7,25 @@ A containerized e-commerce backend built with **FastAPI, PostgreSQL, Docker, Ngi
 
 ## 1. Project Overview
 
+<<<<<<< HEAD
 This project implements a RESTful Product and Order API with a focus on reliable order processing, inventory management, database persistence, and automated deployment workflows.
+=======
+- [Overview](#overview)
+- [Architecture](#architecture)
+- [Quick Start](#quick-start)
+- [Development Setup](#development-setup)
+- [Environment Variables](#environment-variables)
+- [Testing](#testing)
+- [Docker](#docker)
+- [CI/CD](#cicd)
+- [API Reference](#api-reference)
+- [Database Seeding](#database-seeding)
+- [Monitoring & Observability (Prometheus & Grafana)](#monitoring--observability-prometheus--grafana)
+- [Backup and Restore (Local & AWS S3)](#backup-and-restore-local--aws-s3)
+- [AWS Cloud & Terraform IaC](#aws-cloud--terraform-iac)
+- [Rollback](#rollback)
+- [Security Notes](#security-notes)
+>>>>>>> f25b32b (feat: integrate Prometheus and Grafana monitoring)
 
 The application is containerized using Docker and orchestrated through Docker Compose. Nginx acts as a reverse proxy and provides HTTPS access to the API. GitHub Actions automates code quality checks, testing, container security scanning, and Docker image publishing to GitHub Container Registry (GHCR).
 
@@ -34,6 +52,7 @@ The project also includes database backup, restore, and rollback scripts to demo
 
 | Component | Technology |
 |---|---|
+<<<<<<< HEAD
 | Backend | Python 3.11, FastAPI |
 | Database | PostgreSQL 16 |
 | ORM | SQLAlchemy |
@@ -47,6 +66,19 @@ The project also includes database backup, restore, and rollback scripts to demo
 | Testing | Pytest |
 | Infrastructure as Code | Terraform |
 | Version Control | Git and GitHub |
+=======
+| **Framework** | FastAPI 0.115 with async SQLAlchemy 2.0 |
+| **Database** | PostgreSQL 16 (asyncpg driver) |
+| **Auth** | API Key header (`X-API-Key`) for admin endpoints |
+| **Idempotency** | Orders deduplicated by `idempotency_key` |
+| **Logging** | Structured JSON middleware logging per request |
+| **Containerization** | Multi-stage Dockerfile with non-root user |
+| **Reverse Proxy** | Nginx with TLS, rate-limiting, and security headers |
+| **CI/CD** | GitHub Actions: lint → test → security scan → build → deploy |
+| **Cloud & IaC** | AWS S3 offsite backups + complete Terraform IaC (ECS, RDS, ALB, S3) |
+| **Observability & Metrics** | Prometheus (scraping `/metrics`) + Grafana pre-provisioned dashboard (RPS, p95/p50 latency, 5xx error rate %, order counts) + alert rules (>5% error rate) |
+| **Testing** | pytest-asyncio with SQLite in-memory test DB |
+>>>>>>> f25b32b (feat: integrate Prometheus and Grafana monitoring)
 
 ## 4. System Architecture
 
@@ -92,6 +124,7 @@ The project also includes database backup, restore, and rollback scripts to demo
 ecommerce-platform/
 │
 ├── app/
+<<<<<<< HEAD
 │   ├── models/          # Database models
 │   ├── schemas/         # Request and response schemas
 │   ├── services/        # Business logic
@@ -102,6 +135,43 @@ ecommerce-platform/
 │
 ├── tests/               # Automated tests
 │
+=======
+│   ├── main.py                   # FastAPI app, lifespan, middleware
+│   ├── config.py                 # Pydantic settings
+│   ├── database.py               # Async engine + session factory
+│   ├── seed.py                   # Database seeder script
+│   ├── auth/
+│   │   └── dependencies.py       # Admin API key dependency
+│   ├── middleware/
+│   │   └── logging_middleware.py # Structured JSON request logging
+│   ├── models/
+│   │   ├── product.py            # Product ORM model
+│   │   └── order.py              # Order + OrderItem ORM models
+│   ├── routers/
+│   │   ├── health.py             # /health, /readiness
+│   │   ├── products.py           # Product CRUD endpoints
+│   │   └── orders.py             # Order create + status endpoints
+│   ├── schemas/
+│   │   ├── product.py            # Product Pydantic schemas
+│   │   └── order.py              # Order Pydantic schemas
+│   └── services/
+│       ├── product_service.py    # Product business logic
+│       └── order_service.py      # Order business logic + idempotency
+├── infra/
+│   ├── prometheus/
+│   │   ├── prometheus.yml        # Scrape configuration (api:8000/metrics)
+│   │   └── alert.rules.yml       # Alert rules (HighErrorRate > 5% for 5m)
+│   ├── grafana/
+│   │   ├── provisioning/         # Automated datasource & dashboard provisioning
+│   │   └── dashboards/
+│   │       └── ecommerce-dashboard.json # Pre-built 4-panel dashboard
+│   └── terraform/                # AWS IaC (ECS, RDS, ALB, S3)
+├── tests/
+│   ├── conftest.py               # Fixtures, test DB, test client
+│   ├── test_health.py
+│   ├── test_products.py
+│   └── test_orders.py
+>>>>>>> f25b32b (feat: integrate Prometheus and Grafana monitoring)
 ├── nginx/
 │   ├── certs/           # Local TLS certificates
 │   └── nginx.conf       # Reverse proxy configuration
@@ -338,7 +408,56 @@ Registry:
 ghcr.io/ritiiika/ecommerce-cloud-deployment/ecommerce-api
 ```
 
+<<<<<<< HEAD
 Example versioned image:
+=======
+### Setup requirements
+
+1. **GitHub Container Registry** — Automatically used via `GITHUB_TOKEN`.
+2. **Codecov** — Set `CODECOV_TOKEN` secret for coverage uploads.
+3. **Production deploy** — Customize the `deploy` job step with your SSH credentials/cloud CLI.
+
+---
+
+## API Reference
+
+### Health & Observability
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| GET | `/health` | None | Liveness check (process alive) |
+| GET | `/readiness` | None | Readiness check (DB connection verified) |
+| GET | `/metrics` | None | Prometheus format metrics (scraped by Prometheus) |
+| GET | `/metrics/summary` | None | High-level uptime and DB status in JSON format |
+
+### Products
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| GET | `/api/v1/products` | None | List/search products |
+| GET | `/api/v1/products/{id}` | None | Get product by ID |
+| POST | `/api/v1/products` | Admin | Create product |
+| PATCH | `/api/v1/products/{id}` | Admin | Update product fields |
+| POST | `/api/v1/products/{id}/stock` | Admin | Adjust stock quantity |
+
+**Query parameters for GET `/api/v1/products`:**
+- `q` — Search term (matches name or SKU, case-insensitive)
+- `page` — Page number (default: 1)
+- `page_size` — Items per page (default: 20, max: 100)
+
+**Admin authentication:** Pass `X-API-Key: <your-key>` header.
+
+### Orders
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| POST | `/api/v1/orders` | None | Create order (idempotent) |
+| GET | `/api/v1/orders/{id}` | None | Get order status |
+
+**Idempotency:** Include a unique `idempotency_key` string in the POST body. Submitting the same key again returns the existing order without side effects.
+
+### Example: Create a product (admin)
+>>>>>>> f25b32b (feat: integrate Prometheus and Grafana monitoring)
 
 ```bash
 docker pull ghcr.io/ritiiika/ecommerce-cloud-deployment/ecommerce-api:sha-f276708
@@ -377,7 +496,53 @@ bash scripts/backup.sh
 
 ### Restore and rollback
 
+<<<<<<< HEAD
 The restore and rollback scripts can replace existing database contents.
+=======
+## Monitoring & Observability (Prometheus & Grafana)
+
+The stack includes full containerized observability with **Prometheus** (time-series scraping & alert evaluation) and **Grafana** (dashboards & visualization).
+
+### 1. Accessing Services
+
+| Service | Local URL | Default Credentials | Description |
+|---|---|---|---|
+| **FastAPI /metrics** | `http://localhost/metrics` (via Nginx) or `http://localhost:8000/metrics` | None | Raw Prometheus scrape endpoint |
+| **Prometheus Web UI** | `http://localhost:9090` | None | Targets, alerts, PromQL graph console |
+| **Grafana UI** | `http://localhost:3000` | `admin` / `admin` | Pre-provisioned dashboards |
+
+### 2. Pre-configured Grafana Dashboard
+
+Grafana is provisioned automatically with datasource `Prometheus` and the **E-Commerce API Observability** dashboard (`ecommerce-api-observability`). It displays 4 key panels:
+
+1. **API Request Rate (RPS)**: `sum(rate(http_requests_total[1m]))` — tracks real-time traffic per second across all endpoints.
+2. **Latency (p95 & p50)**: `histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))` — tracks 95th percentile response times with threshold alerts (>200ms yellow, >500ms red).
+3. **API Error Rate (%)**: `(sum(rate(http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100` — monitors server failure rates.
+4. **Orders Created**: `sum(ecommerce_orders_created_total{status="created"})` — custom business counter metric tracking successful orders placed.
+
+### 3. Alert Rule (`infra/prometheus/alert.rules.yml`)
+
+- **Rule**: `HighErrorRate`
+- **Condition**: 5xx HTTP error rate > 5% for 5 consecutive minutes.
+- **Severity**: `critical`
+- **View status**: Visit `http://localhost:9090/alerts` to inspect alert state (`Inactive`, `Pending`, `Firing`).
+
+### 4. Running a Load Test
+
+Generate synthetic traffic to view the dashboard live:
+
+```bash
+# Using hey (HTTP load generator)
+hey -n 2000 -c 20 -m GET https://localhost/api/v1/products
+
+# Or using curl in a loop:
+for i in {1..100}; do curl -s https://localhost/api/v1/products > /dev/null; done
+```
+
+---
+
+## Database Seeding
+>>>>>>> f25b32b (feat: integrate Prometheus and Grafana monitoring)
 
 **Important:** Do not execute them against a database containing important data without first creating and verifying a separate backup. Test recovery using an isolated test database.
 

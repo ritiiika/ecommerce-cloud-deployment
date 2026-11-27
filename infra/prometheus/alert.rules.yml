@@ -1,0 +1,11 @@
+groups:
+  - name: ecommerce_api_alerts
+    rules:
+      - alert: HighErrorRate
+        expr: (sum(rate(http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 > 5
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API Error rate exceeds 5%"
+          description: "API 5xx HTTP response rate is {{ $value | printf \"%.2f\" }}% over the last 5 minutes (threshold is 5%)."

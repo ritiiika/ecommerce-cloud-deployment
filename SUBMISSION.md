@@ -46,6 +46,9 @@
 - **Cloud & AWS Infrastructure (IaC)**:
   - Automated **Amazon S3** offsite backup sync with server-side AES256 encryption & 30-day Glacier lifecycle policy
   - Complete **Terraform** configuration (`infra/terraform/`) provisioning VPC, ECS Fargate, RDS PostgreSQL, ALB, S3, and least-privilege IAM roles
+- **Observability & Monitoring**:
+  - **Prometheus**: Automated scraping of `/metrics` via `prometheus-fastapi-instrumentator` every 5s, with alert rule for error rates exceeding 5% over 5 minutes.
+  - **Grafana**: Auto-provisioned datasource & dashboard tracking Golden Signals: Request Rate (RPS), p95 Latency, Error Rate (%), and custom business metric for Orders Placed.
 - **Reliability & Ops**: Automated shell & PowerShell scripts for backup (`pg_dump` + gzip), S3 sync, restore (database recreation and import), and container rollback to previous image tags.
 
 ### Architecture Diagram

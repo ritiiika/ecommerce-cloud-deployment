@@ -1,9 +1,9 @@
-"""Order endpoints: create (idempotent), status."""
-
+"""Order endpoints: create (idempotent), status, with Prometheus metrics."""
 import logging
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from prometheus_client import Counter
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -12,6 +12,13 @@ from app.services.order_service import OrderService
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
+
+# Business metric: Track total orders processed
+ORDERS_CREATED_COUNTER = Counter(
+    "ecommerce_orders_created_total",
+    "Total count of orders processed by the API",
+    ["status"],
+)
 
 
 @router.post(
@@ -32,8 +39,11 @@ async def create_order(payload: OrderCreate, db: AsyncSession = Depends(get_db))
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 
-    if not created:
+    if created:
+        ORDERS_CREATED_COUNTER.labels(status="created").inc()
+    else:
         logger.info("Idempotent replay for key=%s", payload.idempotency_key)
+        ORDERS_CREATED_COUNTER.labels(status="replayed").inc()
 
     return order
 

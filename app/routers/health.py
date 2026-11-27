@@ -1,12 +1,10 @@
-"""Health, readiness, and metrics observability endpoints."""
-
+"""Health and readiness observability endpoints."""
 import logging
 import os
 import time
-
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import text
 
 from app.database import get_db
 
@@ -33,11 +31,11 @@ async def readiness(db: AsyncSession = Depends(get_db)):
         raise HTTPException(status_code=503, detail="Database not reachable")
 
 
-@router.get("/metrics", summary="Application metrics (Prometheus/JSON format)")
-async def metrics(db: AsyncSession = Depends(get_db)):
+@router.get("/metrics/summary", summary="Application metrics (JSON summary)")
+async def metrics_summary(db: AsyncSession = Depends(get_db)):
     """
-    Exposes application metrics (Stretch Goal in Assessment Brief):
-    Uptime, process PID, environment, and DB status.
+    Exposes high-level application health and uptime summary in JSON.
+    For standard Prometheus scraping, use /metrics.
     """
     uptime_seconds = round(time.time() - _START_TIME, 2)
     db_connected = False
