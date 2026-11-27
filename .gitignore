@@ -26,3 +26,8 @@ backups/
 .idea/
 .vscode/
 *.swp
+# Terraform generated files
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
